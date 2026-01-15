@@ -1,0 +1,248 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    /* Deep Navy / Slate Palette matching Tailwind slate-950 and slate-900 */
+    --background: 222 47% 5%;
+    --foreground: 210 40% 98%;
+
+    --card: 222 47% 11%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222 47% 5%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+
+    --radius: 0.5rem;
+  }
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  /* HUD / Sci-Fi Theme Variables */
+  body {
+    background-color: #020617;
+    background-image:
+      linear-gradient(rgba(6, 182, 212, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(6, 182, 212, 0.05) 1px, transparent 1px);
+    background-size: 30px 30px;
+    color: #e2e8f0;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+    /* Tech Monospace */
+    overflow-x: hidden;
+  }
+
+  /* Scanline Effect */
+  body::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: linear-gradient(to bottom,
+        transparent 50%,
+        rgba(6, 182, 212, 0.02) 51%,
+        transparent 51%);
+    background-size: 100% 4px;
+    pointer-events: none;
+    z-index: 9999;
+    animation: scanline 10s linear infinite;
+  }
+
+  @keyframes scanline {
+    0% {
+      background-position: 0 0;
+    }
+
+    100% {
+      background-position: 0 100%;
+    }
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0f172a;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #0891b2;
+    border-radius: 0;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #06b6d4;
+  }
+}
+
+@layer components {
+
+  /* Utility for "Cut Corners" or Tech Borders */
+  .tech-border {
+    position: relative;
+    border: 1px solid rgba(6, 182, 212, 0.4);
+    /* Brighter border */
+    /* Glass Background: Very transparent with a cyan highlight */
+    background: linear-gradient(145deg,
+        rgba(6, 182, 212, 0.15) 0%,
+        rgba(2, 6, 23, 0.4) 60%,
+        rgba(2, 6, 23, 0.7) 100%);
+    backdrop-filter: blur(16px);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.1),
+      /* Top highlight */
+      inset 0 0 20px rgba(6, 182, 212, 0.05),
+      /* Inner glow */
+      0 10px 30px rgba(0, 0, 0, 0.5);
+    /* Drop shadow to separate from background */
+    transition: all 0.3s ease;
+  }
+
+  .tech-border:hover {
+    border-color: rgba(6, 182, 212, 0.6);
+    background: linear-gradient(145deg,
+        rgba(6, 182, 212, 0.2) 0%,
+        rgba(2, 6, 23, 0.4) 60%,
+        rgba(2, 6, 23, 0.7) 100%);
+    box-shadow:
+      inset 0 0 30px rgba(6, 182, 212, 0.15),
+      0 0 20px rgba(6, 182, 212, 0.2);
+  }
+
+  /* Corner Brackets & Holo Glow */
+  .tech-border::before,
+  .tech-border::after {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    z-index: 10;
+  }
+
+  /* Top-Left & Bottom-Right Brackets */
+  .tech-border::before {
+    top: -1px;
+    left: -1px;
+    border-top-color: #06b6d4;
+    border-left-color: #06b6d4;
+    filter: drop-shadow(0 0 2px #06b6d4);
+  }
+
+  .tech-border::after {
+    bottom: -1px;
+    right: -1px;
+    border-bottom-color: #06b6d4;
+    border-right-color: #06b6d4;
+    filter: drop-shadow(0 0 2px #06b6d4);
+  }
+
+  .tech-border:hover::before,
+  .tech-border:hover::after {
+    width: 100%;
+    height: 100%;
+    border-color: rgba(6, 182, 212, 0.8);
+    background: radial-gradient(circle at 50% 50%,
+        transparent 50%,
+        rgba(6, 182, 212, 0.05) 100%);
+    box-shadow: 0 0 15px rgba(6, 182, 212, 0.3);
+  }
+
+  /* Holo Overlay Utility - Stronger Effect */
+  .holo-overlay {
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Constant subtle shimmer line */
+  .holo-overlay::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(120deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.02) 40%,
+        rgba(6, 182, 212, 0.05) 45%,
+        rgba(255, 255, 255, 0.02) 50%,
+        transparent 60%);
+    background-size: 200% 100%;
+    animation: holo-idle 6s linear infinite;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  @keyframes holo-idle {
+    0% {
+      background-position: 200% 0;
+    }
+
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  .holo-overlay::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -150%;
+    width: 200%;
+    height: 100%;
+    background: linear-gradient(115deg,
+        transparent 0%,
+        transparent 40%,
+        rgba(255, 255, 255, 0.1) 45%,
+        rgba(6, 182, 212, 0.2) 50%,
+        rgba(255, 255, 255, 0.1) 55%,
+        transparent 60%,
+        transparent 100%);
+    transform: skewX(-25deg);
+    transition: all 0.5s;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .holo-overlay:hover::before {
+    animation: holo-swipe 0.7s ease-in-out;
+  }
+
+  @keyframes holo-swipe {
+    0% {
+      left: -150%;
+    }
+
+    100% {
+      left: 150%;
+    }
+  }
+}

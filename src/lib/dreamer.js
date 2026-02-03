@@ -62,3 +62,52 @@ export const generateAttackPattern = (sophistication, stealth, intensity) => {
 
     return data;
 };
+
+export const generateProfileStats = (sophistication, stealth) => {
+    // Generates static profile features for the Random Forest model
+    // Features: Followers, Friends, Statuses
+
+    // Logic based on User's description:
+    // Human: Balanced ratio or Followers > Friends
+    // Bot: Follows thousands (Friends high), few Followers. Low Reputation.
+
+    const isBot = Math.random() > 0.5; // This is just for the "Target" label, 
+    // but in "Generate Attack", we are assuming we ARE generating an attack (Bot).
+    // so we should generate BOT-like stats, but modulated by sophistication.
+
+    // Sophistication 0 = Obvious Bot
+    // Sophistication 100 = Perfect Human Mimic
+
+    let followers, friends, statuses;
+
+    if (sophistication < 30) {
+        // Obvious Bot: Mass follower
+        friends = 2000 + Math.random() * 5000;
+        followers = Math.random() * 50;
+        statuses = 50 + Math.random() * 10000; // Spamming?
+    } else if (sophistication < 70) {
+        // Average Bot: Trying to look real
+        friends = 500 + Math.random() * 1000;
+        followers = 100 + Math.random() * 200; // Still low ratio
+        statuses = 100 + Math.random() * 500;
+    } else {
+        // Sophisticated Bot: Mimics human ratio
+        // 1:1 ratio or positive reputation
+        const base = 200 + Math.random() * 500;
+        friends = base;
+        followers = base * (0.8 + Math.random() * 0.4); // 0.8x to 1.2x
+        statuses = 500 + Math.random() * 2000;
+    }
+
+    // Stealth modulation
+    if (stealth > 80) {
+        // Low volume
+        statuses = Math.random() * 50;
+    }
+
+    return {
+        followers_count: Math.floor(followers),
+        friends_count: Math.floor(friends),
+        statuses_count: Math.floor(statuses)
+    };
+};

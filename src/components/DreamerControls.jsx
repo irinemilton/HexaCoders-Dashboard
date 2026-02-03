@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Sliders, Zap } from 'lucide-react';
+import { Sliders, Zap, BrainCircuit } from 'lucide-react';
 
 export function DreamerControls({ onGenerate, isGenerating }) {
     const [params, setParams] = useState({
@@ -17,48 +17,50 @@ export function DreamerControls({ onGenerate, isGenerating }) {
     };
 
     return (
-        <div className="tech-border holo-overlay p-5 h-full flex flex-col relative overflow-hidden">
-            {/* Background Decor */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/5 rounded-full blur-[80px] pointer-events-none"></div>
+        <div className="hover-center-wrapper">
+            <div className="tech-border holo-overlay p-2 h-full flex flex-col relative overflow-hidden hover-center-content">
+                {/* Background Decor */}
+                <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/5 rounded-full blur-[80px] pointer-events-none"></div>
 
-            <div className="flex-none flex items-center gap-2 mb-4 text-cyan-400 border-b border-cyan-900/30 pb-2">
-                <Sliders className="h-5 w-5" />
-                <h3 className="font-bold text-lg tracking-[0.2em] drop-shadow-[0_0_5px_rgba(34,211,238,0.5)]">DREAMER_CTRL</h3>
-            </div>
-
-            <div className="flex-1 flex flex-col justify-around relative z-20 min-h-0 py-2 overflow-y-auto custom-scrollbar">
-                <div className="space-y-6"> {/* Wrapping in space-y to ensure spacing even when scrolling */}
-                    <ControlSlider
-                        label="ATTACK_SOPHISTICATION"
-                        value={params.sophistication}
-                        onChange={(v) => handleChange('sophistication', v)}
-                        desc="CODE: ROBOTIC // HUMAN"
-                    />
-                    <ControlSlider
-                        label="STEALTH_LEVEL"
-                        value={params.stealth}
-                        onChange={(v) => handleChange('stealth', v)}
-                        desc="SIGNAL: NOISY // BLENDED"
-                    />
-                    <ControlSlider
-                        label="COORD_INTENSITY"
-                        value={params.intensity}
-                        onChange={(v) => handleChange('intensity', v)}
-                        desc="UNIT: INDEPENDENT // SWARM"
-                    />
+                <div className="flex-none flex items-center gap-2 mb-1 text-cyan-400 border-b border-cyan-900/30 pb-1">
+                    <Sliders className="h-4 w-4" />
+                    <h3 className="font-bold text-sm tracking-[0.2em] drop-shadow-[0_0_5px_rgba(34,211,238,0.5)]">DREAMER_CTRL</h3>
                 </div>
-            </div>
 
-            <div className="flex-none mt-4 relative z-20">
-                <button
-                    onClick={handleGenerate}
-                    disabled={isGenerating}
-                    className="w-full bg-cyan-950/80 hover:bg-cyan-900 text-cyan-300 border border-cyan-500/50 hover:border-cyan-400 font-bold py-3 px-4 flex items-center justify-center gap-2 transition-all shadow-[0_0_10px_rgba(6,182,212,0.1)] hover:shadow-[0_0_20px_rgba(6,182,212,0.4)] disabled:opacity-50 disabled:cursor-not-allowed group relative overflow-hidden"
-                >
-                    <div className="absolute inset-0 bg-[linear-gradient(45deg,transparent,rgba(6,182,212,0.1),transparent)] translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-500"></div>
-                    <Zap className={`h-5 w-5 ${isGenerating ? 'animate-spin' : ''}`} />
-                    <span className="tracking-widest">{isGenerating ? 'GENERATING...' : 'INITIATE_ATTACK_PATTERN'}</span>
-                </button>
+                <div className="flex-1 flex flex-col justify-center relative z-20 min-h-0 py-1 overflow-hidden">
+                    <div className="space-y-2">
+                        <ControlSlider
+                            label="ATTACK_SOPHISTICATION"
+                            value={params.sophistication}
+                            onChange={(v) => handleChange('sophistication', v)}
+                            desc="CODE: ROBOTIC // HUMAN"
+                        />
+                        <ControlSlider
+                            label="STEALTH_LEVEL"
+                            value={params.stealth}
+                            onChange={(v) => handleChange('stealth', v)}
+                            desc="SIGNAL: NOISY // BLENDED"
+                        />
+                        <ControlSlider
+                            label="COORD_INTENSITY"
+                            value={params.intensity}
+                            onChange={(v) => handleChange('intensity', v)}
+                            desc="UNIT: INDEPENDENT // SWARM"
+                        />
+                    </div>
+                </div>
+
+                <div className="flex-none mt-auto pt-1">
+                    <button
+                        onClick={onGenerate}
+                        disabled={isGenerating}
+                        className="w-full bg-cyan-950/80 hover:bg-cyan-900 text-cyan-300 border border-cyan-500/50 hover:border-cyan-400 font-bold py-1.5 px-3 flex items-center justify-center gap-2 transition-all shadow-[0_0_10px_rgba(6,182,212,0.1)] hover:shadow-[0_0_20px_rgba(6,182,212,0.4)] group relative overflow-hidden"
+                    >
+                        <div className="absolute inset-0 bg-[linear-gradient(45deg,transparent,rgba(6,182,212,0.1),transparent)] translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-500"></div>
+                        <BrainCircuit className={`h-4 w-4 ${isGenerating ? 'animate-pulse' : ''}`} />
+                        <span className="tracking-widest text-[10px]">{isGenerating ? 'GENERATING...' : 'INITIATE_ATTACK'}</span>
+                    </button>
+                </div>
             </div>
         </div>
     );

@@ -1,44 +1,72 @@
 /**
- * Mock Detector Logic
- * Analyzes behavioral patterns to assign risk scores.
+ * Real AI Detector Logic
+ * Connects to local Python Flask Backend for inference.
  */
 
-export const analyzeBehavior = (patternData, sophistication, stealth) => {
-    // In a real system, this would run ML inference on the patternData.
-    // Here, we simulate the *result* of that inference based on the generation params.
-
-    // Higher sophistication = Lower Confidence
-    // Higher Stealth = Lower Risk Score (harder to see impact) OR delayed detection
-
-    // Base Detection Capability (The "Pre-trained Model")
-    const detectorCapability = 80; // Fixed capacity
-
-    // Calculate Detection Probability
-    const difficulty = (sophistication * 0.6) + (stealth * 0.4);
-    const detectionChance = detectorCapability - difficulty;
-
-    // Simulation Results
-    let confidence = Math.max(10, Math.min(99, detectionChance + (Math.random() * 10)));
-    let riskScore = 0;
-
-    // Risk Calculation
-    // High intensity attacks even if sophisticated are high risk if detected
-    const totalVolume = patternData.reduce((acc, curr) => acc + curr.posts + curr.interactions, 0);
-    riskScore = Math.min(100, (totalVolume / 10) * (1 - (stealth / 200))); // Stealth reduces apparent risk until too late
-
-    // Status logic
-    let status = 'Detected';
-    if (confidence < 40) {
-        status = 'Missed';
-    } else if (confidence < 70) {
-        status = 'Delayed';
+export const loadModel = async () => {
+    // Health check the Python server
+    try {
+        const res = await fetch('http://localhost:5000/health');
+        const data = await res.json();
+        return data.status === 'online';
+    } catch (e) {
+        console.error("Model Server Offline:", e);
+        return false;
     }
+};
 
-    // Formatting for display
-    return {
-        riskScore: Math.floor(riskScore),
-        confidence: Math.floor(confidence),
-        status,
-        timestamp: new Date().toISOString()
+export const analyzeBehavior = async (patternData, profileData) => {
+    // 1. Prepare Data
+    // We need profile stats (Followers, Friends, Statuses)
+    // If not provided (e.g. from old calls), default to some values or extract from pattern if possible?
+    // Since patternData is just time series, we rely on profileData being passed.
+
+    const payload = profileData || {
+        followers_count: 0,
+        friends_count: 0,
+        statuses_count: 0
     };
+
+    try {
+        // 2. Call Python Backend
+        const response = await fetch('http://localhost:5000/predict', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+            throw new Error(`Server Error: ${response.status}`);
+        }
+
+        const result = await response.json();
+
+        // 3. Map to Frontend Format
+        return {
+            riskScore: result.riskScore,
+            confidence: result.confidence,
+            reasoning: result.reasoning,
+            features: [
+                result.features.followers,
+                result.features.friends,
+                result.features.statuses,
+                result.features.reputation
+            ],
+            rawPrediction: result.isBot ? 1 : 0,
+            timestamp: new Date().toISOString()
+        };
+
+    } catch (e) {
+        console.error("Inference Failed:", e);
+        return {
+            riskScore: 50,
+            confidence: 0,
+            reasoning: "Model Offline - Connection Failed",
+            features: [0, 0, 0, 0],
+            rawPrediction: 0,
+            timestamp: new Date().toISOString()
+        };
+    }
 };
